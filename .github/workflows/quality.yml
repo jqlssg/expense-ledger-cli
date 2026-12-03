@@ -18,4 +18,4 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Verify build, tests, coverage, and static analysis
-        run: ./gradlew clean build detekt jacocoTestReport
+        run: bash ./gradlew clean build detekt jacocoTestReport
