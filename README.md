@@ -2,29 +2,41 @@
 
 A Kotlin command-line expense tracker for recording personal spending, browsing entries, deleting mistakes, and reviewing monthly totals by category.
 
-The project is prepared with AI assistance. See [AI Use Disclosure](docs/AI-USE.md) for the scope of that assistance and the work that still requires the student's own review and demonstration.
+## Features
 
-## Project status
+- Add an expense with an ISO date, decimal amount, category, and optional note.
+- List all expenses or filter by month.
+- Delete an entry by its generated ID.
+- Summarize a month by total and category.
+- Persist data as JSON using integer minor units and atomic replacement where supported.
 
-The repository is being assembled against the individual-assignment brief. The final README will contain verified build, test, coverage, and analysis results.
+## Build and run
 
-## Branching model
+The committed Gradle wrapper and pinned dependencies make the build reproducible on a machine with JDK 21.
 
-See [Branching Model](docs/branching-model.md).
+```text
+./gradlew clean build detekt jacocoTestReport
+./gradlew run --args="add --date 2026-12-03 --amount 12.50 --category Food --note Lunch"
+./gradlew run --args="list --month 2026-12"
+./gradlew run --args="summary --month 2026-12"
+```
 
-*** Add File: outputs/expense-ledger/docs/branching-model.md
-# Branching Model
+On Windows, use `gradlew.bat` instead of `./gradlew`. Set `EXPENSE_LEDGER_FILE` to choose a different JSON data file.
 
-`main` is the integration branch and should contain only buildable, reviewed work. Each change is developed on a short-lived branch named `feature/<short-description>` or `fix/<short-description>`, created from the current `main`.
+## Architecture
 
-Changes are proposed through a pull request with a concise purpose, implementation notes, and test evidence. The author checks the diff and resolves review feedback before merging. The required quality check is `./gradlew clean build detekt jacocoTestReport`; feature branches are deleted after merge. Direct pushes to `main` are avoided after the initial repository setup.
+The domain layer validates `Expense` values and computes monthly summaries. The CLI layer parses subcommands and options, converting invalid input into clear errors. The storage layer exposes `ExpenseRepository` and implements it with a JSON file repository protected by a read/write lock. The application entry point connects these layers and maps user-facing failures to exit codes.
 
-This document describes the intended workflow. The report records which repository actions were actually completed for this submission.
+The implementation uses a sorted map for category totals and a linked map for parsed command options. Money is stored as integer minor units to avoid floating-point rounding.
 
-*** Add File: outputs/expense-ledger/docs/AI-USE.md
-# AI Use Disclosure
+## Verification
 
-OpenAI Codex was used to help design and generate the initial application source, tests, build configuration, documentation, and report. The student must review the implementation, run it, understand the design choices, and be prepared to explain and modify it during the demonstration. Generated work must not be presented as unaided work.
+The `test` task runs JUnit tests for validation, monthly aggregation, persistence, malformed data, and CLI parsing. `jacocoTestReport` generates HTML and XML coverage reports under `build/reports/jacoco/test/html` and `build/reports/jacoco/test/jacocoTestReport.xml`. Detekt is configured as a build task and must finish without unresolved findings.
 
-The repository's commit history records when the generated work was assembled. Pull requests show the change boundaries, but they do not substitute for independent review or the student's own understanding.
+## Workflow
 
+The intended branch and pull-request workflow is documented in [docs/branching-model.md](docs/branching-model.md). The report records the actual repository state and distinguishes completed evidence from work that still needs to be performed.
+
+## AI use
+
+OpenAI Codex assisted with design, implementation, tests, build configuration, and documentation. The student remains responsible for reviewing the code, understanding the decisions, running the toolchain, and demonstrating the application. See [docs/AI-USE.md](docs/AI-USE.md).
