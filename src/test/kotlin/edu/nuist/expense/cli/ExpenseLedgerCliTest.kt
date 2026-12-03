@@ -36,4 +36,32 @@ class ExpenseLedgerCliTest {
         }
         assertThrows(IllegalArgumentException::class.java) { cli.run(listOf("summary", "--month", "2026/12")) }
     }
+
+    @Test
+    fun `rejects invalid amounts and repeated or unknown options`() {
+        val file = Files.createTempDirectory("expense-cli-options").resolve("expenses.json")
+        val cli = ExpenseLedgerCli(JsonExpenseRepository(file))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            cli.run(listOf("add", "--date", "2026-12-03", "--amount", "free", "--category", "Food"))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            cli.run(
+                listOf(
+                    "list", "--month", "2026-12", "--month", "2026-11",
+                ),
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            cli.run(listOf("list", "--unknown", "value"))
+        }
+    }
+
+    @Test
+    fun `returns useful result when deleting a missing expense`() {
+        val file = Files.createTempDirectory("expense-cli-delete").resolve("expenses.json")
+        val cli = ExpenseLedgerCli(JsonExpenseRepository(file))
+
+        assertEquals("No expense found with ID missing.", cli.run(listOf("delete", "--id", "missing")))
+    }
 }
